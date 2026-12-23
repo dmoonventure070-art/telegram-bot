@@ -8,6 +8,26 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+**Bounded unknown-command hint cooldowns**
+
+- The in-memory per-chat cooldown map in `src/commands/unknown.ts` now holds at
+  most `MAX_HINT_MAP_SIZE` (10,000) chats. When a new chat arrives at capacity,
+  expired cooldowns are dropped first, then the oldest one if the map is still
+  full; a chat evicted that way may get another hint before its 30-second
+  cooldown ends. Covered by `tests/unknown-command.test.mjs`.
+
+**Validate event ids and ledgers in scan-diff inputs** (#1313)
+
+- `scan-diff` now rejects duplicate event ids within one input report instead
+  of silently keeping the last event, and rejects missing or non-numeric
+  ledgers instead of sorting them as `0` or `NaN`. Validation applies to both
+  the JSON report path (`diffScans`) and streamed JSONL captures; the CLI
+  reports the error on stderr and exits `2`.
+- `reviveScanReport` validates each scanner event's `eventId` and `ledger`
+  (and the report's `ledgers.oldest`/`ledgers.latest` metadata) before
+  reviving bigint fields. Covered by `tests/scan-diff-cli.test.mjs` and
+  `tests/scan-reviver.test.mjs`.
+
 **Durable state writes across power loss** (#1322)
 
 - The cursor, counters, cursor backup metadata and message-index writers now
